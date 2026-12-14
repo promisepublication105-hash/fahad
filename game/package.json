@@ -1,0 +1,16 @@
+{
+  "name": "palm-haven",
+  "version": "1.0.0",
+  "description": "Palm Haven: an original open-world crime sandbox game for the browser",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "esbuild": "0.24.0",
+    "three": "0.170.0"
+  },
+  "type": "module"
+}
