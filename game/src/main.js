@@ -12,12 +12,15 @@ import { initFx, updateCombat } from './combat.js';
 import { initMissions, updateMissions, loadSave, writeSave, resetSave, PLACES, onPackageCollected } from './missions.js';
 import { initHud, updateHud } from './hud.js';
 import { initAudio, setEngine, setSiren, radioToggle, sfx } from './audio.js';
+import { initTouch, isTouchDevice } from './touch.js';
 
 const $ = (id) => document.getElementById(id);
 
 // ---------- renderer / scene ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+// phones and tablets get a lighter setup: lower resolution, smaller shadows, fewer cars and people
+const LOW = isTouchDevice();
+renderer.setPixelRatio(Math.min(devicePixelRatio, LOW ? 1 : 1.5));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -35,7 +38,7 @@ su.turbidity.value = 6; su.rayleigh.value = 1.6; su.mieCoefficient.value = 0.006
 const hemi = new THREE.HemisphereLight(0xcfe8ff, 0x6b5b45, 0.9); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff0d8, 2.4);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(LOW ? 1024 : 2048, LOW ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -90, right: 90, top: 90, bottom: -90, near: 1, far: 500 });
 sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04;
 scene.add(sun, sun.target);
@@ -77,9 +80,15 @@ for (let k = 0; k < 26; k++) {
 const menu = $('menu');
 function play() {
   initAudio();
-  menu.hidden = true; $('hud').hidden = false;
+  menu.hidden = true; $('hud').hidden = false; $('touch').hidden = false;
   G.paused = false; G.started = true;
-  requestLock(renderer.domElement);
+  if (G.touch) {
+    // full screen and landscape where the browser allows it
+    try {
+      const fs = document.documentElement.requestFullscreen?.();
+      fs?.then?.(() => screen.orientation?.lock?.('landscape').catch(() => {})).catch(() => {});
+    } catch { /* not allowed here */ }
+  } else requestLock(renderer.domElement);
 }
 $('play').addEventListener('click', play);
 $('reset').addEventListener('click', () => { resetSave(); location.reload(); });
@@ -89,7 +98,8 @@ initInput(renderer.domElement, (locked) => {
   if (locked) everLocked = true;
   else if (everLocked && G.started) pause();
 });
-function pause() { G.paused = true; menu.hidden = false; $('play').textContent = 'Resume'; $('hud').hidden = true; writeSave(); }
+function pause() { G.paused = true; menu.hidden = false; $('play').textContent = 'Resume'; $('hud').hidden = true; $('touch').hidden = true; writeSave(); }
+initTouch({ onPause: pause });
 addEventListener('keydown', (e) => { if (e.code === 'Escape' && G.started && !mouse.locked && !G.paused) pause(); else if (e.code === 'Escape' && G.paused && G.started) play(); });
 addEventListener('beforeunload', writeSave);
 setInterval(() => G.started && writeSave(), 15000);
@@ -149,9 +159,9 @@ function population() {
     if (v === G.player.car || v.keep) continue;
     if ((v.driver === 'npc' && d > 220) || (!v.driver && d > 200) || (v.dead && d > 120 && G.time - v.deadAt > 20)) removeCar(v);
   }
-  if (traffic.length < 26) spawnTrafficNear(px, pz, 60, 190);
+  if (traffic.length < (LOW ? 16 : 26)) spawnTrafficNear(px, pz, 60, 190);
   const peds = G.peds.filter((p) => !p.cop).length;
-  if (peds < 45) spawnPedsAround(px, pz, 3);
+  if (peds < (LOW ? 26 : 45)) spawnPedsAround(px, pz, 3);
 }
 
 // ---------- death / arrest ----------

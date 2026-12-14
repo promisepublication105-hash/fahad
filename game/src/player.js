@@ -1,7 +1,7 @@
 // The player: walking, sprinting, jumping, entering/exiting cars, driving, camera.
 import * as THREE from 'three';
 import { G, clamp, angleDiff, lerp, notify } from './state.js';
-import { keys, pressed, mouse, axis } from './input.js';
+import { keys, pressed, mouse, axis, stick } from './input.js';
 import { makeHuman, animateHuman } from './models.js';
 import { driveCar, collideCar } from './vehicles.js';
 import { addHeat } from './police.js';
@@ -56,7 +56,8 @@ export function updatePlayer(dt) {
     }
   } else {
     const f = axis('KeyS', 'KeyW'), s = axis('KeyA', 'KeyD');
-    const sprint = keys.has('ShiftLeft') || keys.has('ShiftRight');
+    // on touch, pushing the stick all the way sprints
+    const sprint = keys.has('ShiftLeft') || keys.has('ShiftRight') || Math.hypot(stick.x, stick.y) > 0.93;
     const aiming = mouse.aim || mouse.down;
     const max = sprint && !aiming ? 9 : aiming ? 3.2 : 4.6;
     // camera looks from camYaw toward the player; forward = away from camera
@@ -65,7 +66,7 @@ export function updatePlayer(dt) {
     let mz = Math.cos(fwdYaw) * f + Math.cos(fwdYaw - Math.PI / 2) * s;
     const ml = Math.hypot(mx, mz);
     if (ml > 0) { mx /= ml; mz /= ml; }
-    const target = ml > 0 ? max : 0;
+    const target = ml > 0 ? max * Math.min(1, ml) : 0; // a light push on the stick walks slowly
     p.speed += (target - p.speed) * Math.min(1, dt * 10);
     p.pos.x += mx * p.speed * dt; p.pos.z += mz * p.speed * dt;
     if (aiming) p.yaw += angleDiff(p.yaw, fwdYaw) * Math.min(1, dt * 15);
@@ -85,16 +86,22 @@ export function updatePlayer(dt) {
     G.stats.distance += p.speed * dt * 0.1;
   }
   p.mesh.visible = !p.car;
+  G.nearCar = !p.car && !!nearestCar(p, 5.5);
 }
 
-function toggleCar(p) {
-  if (p.car) { exitCar(p); return; }
-  let best = null, bd = 5.5;
+function nearestCar(p, range) {
+  let best = null, bd = range;
   for (const c of G.vehicles) {
     if (c.dead) continue;
     const d = Math.hypot(c.x - p.pos.x, c.z - p.pos.z);
     if (d < bd) { bd = d; best = c; }
   }
+  return best;
+}
+
+function toggleCar(p) {
+  if (p.car) { exitCar(p); return; }
+  const best = nearestCar(p, 5.5);
   if (!best) return;
   if (best.driver === 'npc' || best.driver === 'cop') {
     ejectDriver(best);

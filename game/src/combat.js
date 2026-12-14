@@ -159,7 +159,8 @@ export function updateCombat(dt) {
     for (let k = 1; k <= 4; k++) if (pressed.has('Digit' + k) && (G.ammo[k - 1] > 0)) G.weapon = k - 1;
     G.fireCd = (G.fireCd || 0) - dt;
     const W = WEAPONS[G.weapon];
-    const trigger = W.auto ? mouse.down : mouse.clicked;
+    // holding the on-screen fire button keeps semi-auto weapons firing at their rate
+    const trigger = W.auto || mouse.touchFire ? mouse.down : mouse.clicked;
     if (trigger && G.fireCd <= 0 && !G.paused) {
       G.fireCd = W.rate;
       if (G.weapon === 0) punch(pl);

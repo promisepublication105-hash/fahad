@@ -46,4 +46,19 @@ export function endFrame() {
   mouse.wheel = 0;
 }
 
-export const axis = (neg, pos) => (keys.has(pos) ? 1 : 0) - (keys.has(neg) ? 1 : 0);
+// on-screen joystick (touch.js writes it): x right, y down, each -1..1
+export const stick = { x: 0, y: 0 };
+const STICK_AXES = { KeyW: () => -stick.y, KeyD: () => stick.x };
+
+// keys pressed by on-screen buttons
+export function vDown(code) { if (!keys.has(code)) pressed.add(code); keys.add(code); }
+export function vUp(code) { keys.delete(code); }
+export function vTap(code) { pressed.add(code); }
+
+// keyboard first; when no key is held, the joystick gives an analog value
+export const axis = (neg, pos) => {
+  const k = (keys.has(pos) ? 1 : 0) - (keys.has(neg) ? 1 : 0);
+  if (k || !STICK_AXES[pos]) return k;
+  const v = STICK_AXES[pos]();
+  return Math.abs(v) < 0.12 ? 0 : v;
+};

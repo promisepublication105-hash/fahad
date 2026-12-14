@@ -6,8 +6,9 @@ Everything (city, cars, people, sounds, music) is generated in code; there are n
 
 ## Play
 
-Open `dist/index.html` in a desktop browser (Chrome, Edge, Firefox). No server is needed.
-You need a keyboard and mouse. Click **Play**, then click the game to capture the mouse.
+Open `dist/index.html` in a browser (Chrome, Edge, Firefox, Safari). No server is needed.
+Play with a keyboard and mouse, or with touch on a phone or tablet. On a computer, click **Play**,
+then click the game to capture the mouse.
 
 | Keys | Action |
 | --- | --- |
@@ -22,6 +23,22 @@ You need a keyboard and mouse. Click **Play**, then click the game to capture th
 | M | City map |
 | Mouse wheel | Camera distance |
 | Esc / P | Pause |
+
+### Touch controls (phones and tablets)
+
+On-screen controls appear by themselves on touch devices. Landscape works best.
+
+| Control | Action |
+| --- | --- |
+| Left thumb | Floating joystick: walk or steer. Push it all the way to sprint |
+| Right thumb | Drag anywhere to look around |
+| Fire | Shoot where the camera points; hold to keep firing |
+| Jump · Weapon | Jump · switch weapon |
+| Get in / Get out | Shows up next to a car |
+| Gas · Brake · Drift · Horn | Driving pedals, handbrake and horn |
+| II · Map · Radio | Pause · city map · radio station |
+
+On phones the game lowers its resolution and shadow quality and spawns fewer cars and people to keep it smooth.
 
 ## What's in it
 
@@ -44,5 +61,6 @@ npm run build      # bundles src/ into dist/index.html
 ```
 
 Source lives in `src/`: `world.js` (city), `vehicles.js` (driving + traffic AI), `player.js`, `peds.js`,
-`police.js`, `combat.js`, `missions.js`, `hud.js`, `audio.js`, `main.js` (loop, lighting, spawning).
+`police.js`, `combat.js`, `missions.js`, `hud.js`, `audio.js`, `touch.js` (on-screen controls),
+`main.js` (loop, lighting, spawning).
 Built with [three.js](https://threejs.org).

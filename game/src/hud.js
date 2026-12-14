@@ -3,6 +3,7 @@ import { G } from './state.js';
 import { N, CELL, ROAD, ORIGIN, BEACH_X, roadPos, WORLD_MIN, WORLD_MAX_X, WORLD_MAX_Z } from './world.js';
 import { WEAPONS } from './combat.js';
 import { missionsDone, missionCount } from './missions.js';
+import { updateTouchUi } from './touch.js';
 
 const $ = (id) => document.getElementById(id);
 let mapImg, mini, mctx, big, bctx;
@@ -100,6 +101,7 @@ export function updateHud(showBig) {
   $('ar').style.width = G.armor + '%';
   $('arwrap').style.display = G.armor > 0 ? '' : 'none';
   const W = WEAPONS[G.weapon];
+  updateTouchUi(W.name);
   set('weapon', pl.car ? (pl.car.police ? 'Police cruiser' : 'In vehicle') : W.name + (G.weapon ? ` · ${G.ammo[G.weapon]}` : ''));
   let stars = '';
   const blink = G.evading && Math.floor(G.time * 3) % 2;
